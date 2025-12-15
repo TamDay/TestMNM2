@@ -1,0 +1,245 @@
+<!-- Breadcrumbs-->
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a href="/admin">Bảng điều khiển</a>
+    </li>
+    <li class="breadcrumb-item active">Quản lý phòng họp</li>
+</ol>
+
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Tất cả phòng họp</h1>
+    <a href="/admin/rooms/add" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+        <i class="fas fa-plus fa-sm text-white-50"></i> Thêm phòng họp mới
+    </a>
+</div>
+
+<!-- DataTales Example -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">Danh sách phòng họp</h6>
+        <div class="btn-group">
+            <button type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown">
+                <i class="fas fa-filter"></i> Lọc
+            </button>
+            <div class="dropdown-menu">
+                <a class="dropdown-item {{#if (eq currentFilter 'all')}}active{{/if}}"
+                    href="/admin/product?filter=all">Tất cả phòng</a>
+                <a class="dropdown-item {{#if (eq currentFilter 'available')}}active{{/if}}"
+                    href="/admin/product?filter=available">Đang trống</a>
+                <a class="dropdown-item {{#if (eq currentFilter 'in-use')}}active{{/if}}"
+                    href="/admin/product?filter=in-use">Đang sử dụng</a>
+                <a class="dropdown-item {{#if (eq currentFilter 'maintenance')}}active{{/if}}"
+                    href="/admin/product?filter=maintenance">Đang bảo trì</a>
+                <a class="dropdown-item {{#if (eq currentFilter 'cleaning')}}active{{/if}}"
+                    href="/admin/product?filter=cleaning">Cần vệ sinh</a>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        {{#if success}}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <strong>Thành công!</strong> {{success}}
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        {{/if}}
+
+        {{#if error}}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>Lỗi!</strong> {{error}}
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        {{/if}}
+
+        <div class="table-responsive">
+            <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Số phòng</th>
+                        <th>Ảnh</th>
+                        <th>Chi tiết phòng</th>
+                        <th>Loại phòng</th>
+                        <th>Tầng</th>
+                        <th>Giá tham khảo</th>
+                        <th>Trạng thái</th>
+                        <th>Cập nhật lần cuối</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#if rooms}}
+                    {{#each rooms}}
+                    <tr>
+                        <td><strong>{{this.roomNumber}}</strong></td>
+                        <td>
+                            <img src="{{#if this.images.[0]}}{{this.images.[0]}}{{else}}/img/room-1.jpg{{/if}}"
+                                alt="{{this.name}}"
+                                style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;">
+                        </td>
+                        <td>
+                            <strong>{{this.name}}</strong>
+                            <br>
+                            <small class="text-muted">Sức chứa {{this.capacity}} người{{#if this.description}} •
+                                {{this.description}}{{/if}}</small>
+                        </td>
+                        <td>{{this.type}}</td>
+                        <td>{{this.floor}}</td>
+                        <td>{{this.priceDisplay}}</td>
+                        <td>
+                            <span class="badge {{this.statusBadgeClass}}">{{this.statusDisplay}}</span>
+                        </td>
+                        <td>{{formatDate this.lastUpdated}}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="/admin/rooms/edit/{{this._id}}" class="btn btn-warning" title="Sửa">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button class="btn btn-danger" title="Xóa"
+                                    onclick="confirmDelete('{{this._id}}', '{{this.name}}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                                <a href="/admin/rooms/{{this._id}}" class="btn btn-info" title="Xem chi tiết">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {{/each}}
+                    {{else}}
+                    <tr>
+                        <td colspan="9" class="text-center">
+                            <p class="mb-0">Chưa có phòng họp nào. <a href="/admin/rooms/add">Thêm phòng mới</a></p>
+                        </td>
+                    </tr>
+                    {{/if}}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <nav aria-label="Page navigation example">
+            <ul class="pagination justify-content-center">
+                <li class="page-item disabled">
+                    <a class="page-link" href="#" tabindex="-1">Trước</a>
+                </li>
+                <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                <li class="page-item"><a class="page-link" href="#">2</a></li>
+                <li class="page-item"><a class="page-link" href="#">3</a></li>
+                <li class="page-item">
+                    <a class="page-link" href="#">Sau</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Xác nhận xóa</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                Bạn có chắc chắn muốn xóa phòng <strong id="roomNameToDelete"></strong>?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                <form id="deleteForm" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">Xóa</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function confirmDelete(roomId, roomName) {
+        document.getElementById('roomNameToDelete').textContent = roomName;
+        document.getElementById('deleteForm').action = '/admin/rooms/delete/' + roomId;
+        $('#deleteModal').modal('show');
+    }
+</script>
+
+<!-- Quick Stats Cards -->
+<div class="row">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Tổng số phòng
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{stats.total}}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-bed fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Phòng trống
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{stats.available}}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            Phòng đang sử dụng
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{stats.inUse}}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-user-friends fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-danger shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                            Đang bảo trì
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{stats.maintenance}}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-tools fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

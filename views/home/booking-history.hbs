@@ -1,0 +1,104 @@
+<!-- Booking History Start -->
+<div class="container-xxl py-5">
+    <div class="container">
+        <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
+            <h6 class="section-title text-center text-primary text-uppercase">Lịch sử</h6>
+            <h1 class="mb-5">Lịch sử <span class="text-primary text-uppercase">Đặt phòng</span></h1>
+        </div>
+
+        {{#if error}}
+        <div class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-circle"></i> {{error}}
+        </div>
+        {{/if}}
+
+        {{#if success}}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> {{success}}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {{/if}}
+
+        <div class="row">
+            <div class="col-12">
+                {{#if bookings}}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead class="table-primary">
+                            <tr>
+                                <th>STT</th>
+                                <th>Tên phòng</th>
+                                <th>Loại phòng</th>
+                                <th>Thời gian bắt đầu</th>
+                                <th>Thời gian kết thúc</th>
+                                <th>Số người</th>
+                                <th>Trạng thái</th>
+                                <th>Ngày đặt</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#each bookings}}
+                            <tr>
+                                <td>{{add @index 1}}</td>
+                                <td><strong>{{this.roomName}}</strong></td>
+                                <td>{{this.roomType}}</td>
+                                <td>{{#if this.startTime}}{{formatDate this.startTime}}{{else}}N/A{{/if}}</td>
+                                <td>{{#if this.endTime}}{{formatDate this.endTime}}{{else}}N/A{{/if}}</td>
+                                <td>{{this.numberOfPeople}} người</td>
+                                <td>
+                                    {{#if (isEqual this.status 'confirmed')}}
+                                        <span class="badge bg-success">Đã xác nhận</span>
+                                    {{else if (isEqual this.status 'pending')}}
+                                        <span class="badge bg-warning">Chờ xác nhận</span>
+                                    {{else if (isEqual this.status 'completed')}}
+                                        <span class="badge bg-info">Đã hoàn thành</span>
+                                    {{else if (isEqual this.status 'cancelled')}}
+                                        <span class="badge bg-danger">Đã hủy</span>
+                                    {{else}}
+                                        <span class="badge bg-secondary">{{this.status}}</span>
+                                    {{/if}}
+                                </td>
+                                <td>{{#if this.createdAt}}{{formatDate this.createdAt}}{{else}}N/A{{/if}}</td>
+                            </tr>
+                            {{#if this.notes}}
+                            <tr>
+                                <td colspan="8" class="text-muted small">
+                                    <i class="fas fa-sticky-note me-1"></i><strong>Ghi chú:</strong> {{this.notes}}
+                                </td>
+                            </tr>
+                            {{/if}}
+                            {{/each}}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-center mt-4">
+                    <p class="text-muted">Tổng số: <strong>{{bookings.length}}</strong> đặt phòng</p>
+                </div>
+                {{else}}
+                <div class="text-center py-5">
+                    <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">Chưa có lịch sử đặt phòng</h4>
+                    <p class="text-muted">Bạn chưa có đặt phòng nào. Hãy <a href="/booking">đặt phòng ngay</a>!</p>
+                </div>
+                {{/if}}
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="/booking" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Đặt phòng mới
+            </a>
+            <a href="/" class="btn btn-outline-secondary ms-2">
+                <i class="fas fa-home me-2"></i>Về trang chủ
+            </a>
+        </div>
+    </div>
+</div>
+<!-- Booking History End -->
+
+
+
+
+
+
+

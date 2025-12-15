@@ -1,0 +1,336 @@
+<!-- Breadcrumbs-->
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a href="/admin">Bảng điều khiển</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="/admin/product">Quản lý phòng họp</a>
+    </li>
+    <li class="breadcrumb-item active">Thêm phòng họp mới</li>
+</ol>
+
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Thêm phòng họp mới</h1>
+</div>
+
+<!-- Form Card -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Thông tin phòng họp</h6>
+    </div>
+    <div class="card-body">
+        {{#if error}}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>Lỗi!</strong> {{error}}
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        {{/if}}
+
+        <form method="POST" action="/admin/rooms/add" enctype="multipart/form-data">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="roomNumber">Số phòng <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="roomNumber" name="roomNumber"
+                            value="{{formData.roomNumber}}" required placeholder="VD: 301, A102">
+                        <small class="form-text text-muted">Mã định danh duy nhất cho phòng</small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="name">Tên phòng <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{formData.name}}" required
+                            placeholder="VD: Phòng hội nghị 301">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Mô tả</label>
+                <textarea class="form-control" id="description" name="description" rows="3"
+                    placeholder="Mô tả chi tiết về phòng họp...">{{formData.description}}</textarea>
+            </div>
+
+            <!-- Image Upload Section -->
+            <div class="form-group">
+                <label for="images">Hình ảnh phòng họp</label>
+                <input type="file" class="form-control-file" id="images" name="images" multiple accept="image/*">
+                <small class="form-text text-muted">
+                    Chọn tối đa 5 ảnh (JPG, PNG, WebP). Kích thước tối đa 5MB/ảnh.
+                </small>
+                <div id="imagePreview" class="row mt-3"></div>
+            </div>
+
+            <hr>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="type">Loại phòng <span class="text-danger">*</span></label>
+                        <select class="form-control" id="type" name="type" required>
+                            <option value="">-- Chọn loại phòng --</option>
+                            <option value="Phòng hội nghị" {{#if (eq formData.type 'Phòng hội nghị' )}}selected{{/if}}>
+                                Phòng hội nghị</option>
+                            <option value="Phòng họp vừa" {{#if (eq formData.type 'Phòng họp vừa' )}}selected{{/if}}>
+                                Phòng họp vừa</option>
+                            <option value="Phòng họp nhỏ" {{#if (eq formData.type 'Phòng họp nhỏ' )}}selected{{/if}}>
+                                Phòng họp nhỏ</option>
+                            <option value="Phòng đào tạo" {{#if (eq formData.type 'Phòng đào tạo' )}}selected{{/if}}>
+                                Phòng đào tạo</option>
+                            <option value="Phòng sáng tạo" {{#if (eq formData.type 'Phòng sáng tạo' )}}selected{{/if}}>
+                                Phòng sáng tạo</option>
+                            <option value="Phòng VIP" {{#if (eq formData.type 'Phòng VIP' )}}selected{{/if}}>Phòng VIP
+                            </option>
+                            <option value="Khác" {{#if (eq formData.type 'Khác' )}}selected{{/if}}>Khác</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="floor">Tầng</label>
+                        <select class="form-control" id="floor" name="floor">
+                            <option value="Tầng 1" {{#if (eq formData.floor 'Tầng 1' )}}selected{{/if}}>Tầng 1</option>
+                            <option value="Tầng 2" {{#if (eq formData.floor 'Tầng 2' )}}selected{{/if}}>Tầng 2</option>
+                            <option value="Tầng 3" {{#if (eq formData.floor 'Tầng 3' )}}selected{{/if}}>Tầng 3</option>
+                            <option value="Tầng 4" {{#if (eq formData.floor 'Tầng 4' )}}selected{{/if}}>Tầng 4</option>
+                            <option value="Tầng 5" {{#if (eq formData.floor 'Tầng 5' )}}selected{{/if}}>Tầng 5</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="status">Trạng thái</label>
+                        <select class="form-control" id="status" name="status">
+                            <option value="available" {{#if (eq formData.status 'available' )}}selected{{/if}}>Đang
+                                trống</option>
+                            <option value="in-use" {{#if (eq formData.status 'in-use' )}}selected{{/if}}>Đang sử dụng
+                            </option>
+                            <option value="maintenance" {{#if (eq formData.status 'maintenance' )}}selected{{/if}}>Đang
+                                bảo trì</option>
+                            <option value="cleaning" {{#if (eq formData.status 'cleaning' )}}selected{{/if}}>Cần vệ sinh
+                            </option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="capacity">Sức chứa (người) <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="capacity" name="capacity"
+                            value="{{formData.capacity}}" required min="1" placeholder="VD: 10">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="price">Giá thuê (VNĐ/Giờ)</label>
+                        <input type="number" class="form-control" id="price" name="price" value="{{formData.price}}"
+                            min="0" placeholder="VD: 100000 (để trống nếu miễn phí)">
+                        <small class="form-text text-muted">Để 0 hoặc để trống nếu miễn phí</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-check-circle text-success"></i> Tiện ích</label>
+                <small class="form-text text-muted mb-3">Chọn các tiện ích có sẵn trong phòng</small>
+                <div class="row">
+                    <!-- Row 1 -->
+                    <div class="col-md-3 mb-2">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="wifi" name="amenities" value="Wifi">
+                            <label class="custom-control-label" for="wifi">Wifi</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="wifi-speed" name="amenities"
+                                value="Wifi tốc độ cao">
+                            <label class="custom-control-label" for="wifi-speed">Wifi tốc độ cao</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="projector" name="amenities"
+                                value="Projector">
+                            <label class="custom-control-label" for="projector">Máy chiếu</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="projector-4k" name="amenities"
+                                value="Projector 4K">
+                            <label class="custom-control-label" for="projector-4k">Projector 4K</label>
+                        </div>
+                    </div>
+
+                    <!-- Row 2 -->
+                    <div class="col-md-3 mb-2">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="whiteboard" name="amenities"
+                                value="Bảng trắng">
+                            <label class="custom-control-label" for="whiteboard">Bảng trắng</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="whiteboard-smart" name="amenities"
+                                value="Bảng trắng thông minh">
+                            <label class="custom-control-label" for="whiteboard-smart">Bảng trắng thông minh</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="tv" name="amenities"
+                                value="Smart TV">
+                            <label class="custom-control-label" for="tv">Smart TV</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="tv-75" name="amenities"
+                                value="Smart TV 75&quot;">
+                            <label class="custom-control-label" for="tv-75">Smart TV 75"</label>
+                        </div>
+                    </div>
+
+                    <!-- Row 3 -->
+                    <div class="col-md-3 mb-2">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="video" name="amenities"
+                                value="Video Conference">
+                            <label class="custom-control-label" for="video">Video Conference</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="coffee" name="amenities"
+                                value="Coffee">
+                            <label class="custom-control-label" for="coffee">Coffee</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="coffee-tea" name="amenities"
+                                value="Coffee &amp; Tea">
+                            <label class="custom-control-label" for="coffee-tea">Coffee & Tea</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="ac" name="amenities"
+                                value="Điều hòa">
+                            <label class="custom-control-label" for="ac">Điều hòa</label>
+                        </div>
+                    </div>
+
+                    <!-- Row 4 -->
+                    <div class="col-md-3 mb-2">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="ac-2way" name="amenities"
+                                value="Điều hòa 2 chiều">
+                            <label class="custom-control-label" for="ac-2way">Điều hòa 2 chiều</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="soundproof" name="amenities"
+                                value="Cách âm">
+                            <label class="custom-control-label" for="soundproof">Cách âm</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="soundproof-pro" name="amenities"
+                                value="Cách âm chuyên nghiệp">
+                            <label class="custom-control-label" for="soundproof-pro">Cách âm chuyên nghiệp</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="mic" name="amenities" value="Micro">
+                            <label class="custom-control-label" for="mic">Micro</label>
+                        </div>
+                    </div>
+
+                    <!-- Row 5 -->
+                    <div class="col-md-3 mb-2">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="mic-wireless" name="amenities"
+                                value="Micro không dây">
+                            <label class="custom-control-label" for="mic-wireless">Micro không dây</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="speaker" name="amenities"
+                                value="Loa">
+                            <label class="custom-control-label" for="speaker">Loa</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="beanbag" name="amenities"
+                                value="Ghế bean bag">
+                            <label class="custom-control-label" for="beanbag">Ghế bean bag</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="massage" name="amenities"
+                                value="Ghế massage">
+                            <label class="custom-control-label" for="massage">Ghế massage</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Lưu phòng họp
+                </button>
+                <a href="/admin/product" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Hủy
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Image preview functionality
+    document.getElementById('images').addEventListener('change', function (e) {
+        const preview = document.getElementById('imagePreview');
+        preview.innerHTML = '';
+
+        const files = Array.from(e.target.files).slice(0, 5); // Max 5 images
+
+        files.forEach((file, index) => {
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+
+                reader.onload = function (e) {
+                    const col = document.createElement('div');
+                    col.className = 'col-md-2 mb-2';
+                    col.innerHTML = `
+                    <img src="${e.target.result}" class="img-thumbnail" style="width: 100%; height: 150px; object-fit: cover;">
+                    <small class="d-block text-center mt-1">${file.name}</small>
+                `;
+                    preview.appendChild(col);
+                };
+
+                reader.readAsDataURL(file);
+            }
+        });
+
+        if (files.length > 5) {
+            alert('Chỉ được chọn tối đa 5 ảnh. 5 ảnh đầu tiên sẽ được sử dụng.');
+        }
+    });
+</script>

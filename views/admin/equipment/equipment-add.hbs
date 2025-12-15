@@ -1,0 +1,115 @@
+<!-- Breadcrumbs-->
+<ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/admin">Bảng điều khiển</a></li>
+    <li class="breadcrumb-item"><a href="/admin/equipment">Quản lý Thiết bị</a></li>
+    <li class="breadcrumb-item active">Thêm Thiết bị</li>
+</ol>
+
+<h1 class="h3 mb-4">Thêm Thiết bị Mới</h1>
+
+{{#if error}}
+<div class="alert alert-danger alert-dismissible fade show">
+    <i class="fas fa-exclamation-circle"></i> {{error}}
+    <button type="button" class="close" data-dismiss="alert">&times;</button>
+</div>
+{{/if}}
+
+<div class="card shadow">
+    <div class="card-body">
+        <form method="POST" action="/admin/equipment/add">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Mã thiết bị <span class="text-danger">*</span></label>
+                        <input type="text" name="code" class="form-control" required placeholder="VD: PROJ-001"
+                            value="{{formData.code}}" style="text-transform: uppercase;">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Tên thiết bị <span class="text-danger">*</span></label>
+                        <input type="text" name="name" class="form-control" required placeholder="VD: Máy chiếu Epson"
+                            value="{{formData.name}}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Danh mục <span class="text-danger">*</span></label>
+                        <select name="category" class="form-control" required>
+                            <option value="">-- Chọn danh mục --</option>
+                            <option value="Audio" {{#if (eq formData.category 'Audio' )}}selected{{/if}}>Audio</option>
+                            <option value="Video" {{#if (eq formData.category 'Video' )}}selected{{/if}}>Video</option>
+                            <option value="Display" {{#if (eq formData.category 'Display' )}}selected{{/if}}>Display
+                            </option>
+                            <option value="Furniture" {{#if (eq formData.category 'Furniture' )}}selected{{/if}}>
+                                Furniture</option>
+                            <option value="Technology" {{#if (eq formData.category 'Technology' )}}selected{{/if}}>
+                                Technology</option>
+                            <option value="Other" {{#if (eq formData.category 'Other' )}}selected{{/if}}>Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Trạng thái</label>
+                        <select name="status" class="form-control">
+                            <option value="available" {{#if (eq formData.status 'available' )}}selected{{/if}}>Sẵn sàng
+                            </option>
+                            <option value="in-use" {{#if (eq formData.status 'in-use' )}}selected{{/if}}>Đang dùng
+                            </option>
+                            <option value="maintenance" {{#if (eq formData.status 'maintenance' )}}selected{{/if}}>Bảo
+                                trì</option>
+                            <option value="broken" {{#if (eq formData.status 'broken' )}}selected{{/if}}>Hỏng</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Mô tả</label>
+                <textarea name="description" class="form-control" rows="3">{{formData.description}}</textarea>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Gán cho phòng</label>
+                        <select name="roomId" class="form-control">
+                            <option value="">-- Chưa gán --</option>
+                            {{#each rooms}}
+                            <option value="{{this._id}}" {{#if (eq ../formData.roomId this._id)}}selected{{/if}}>
+                                {{this.roomNumber}} - {{this.name}}
+                            </option>
+                            {{/each}}
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Giá (VNĐ)</label>
+                        <input type="number" name="price" class="form-control" min="0" value="{{formData.price}}"
+                            placeholder="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Ghi chú</label>
+                <textarea name="notes" class="form-control" rows="2">{{formData.notes}}</textarea>
+            </div>
+
+            <hr>
+            <div class="form-group mb-0">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Tạo Thiết bị
+                </button>
+                <a href="/admin/equipment" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Hủy
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,114 @@
+<!-- Breadcrumbs-->
+<ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/admin">Bảng điều khiển</a></li>
+    <li class="breadcrumb-item"><a href="/admin/vouchers">Quản lý Voucher</a></li>
+    <li class="breadcrumb-item active">Sửa Voucher</li>
+</ol>
+
+<h1 class="h3 mb-4">Sửa Voucher: {{voucher.code}}</h1>
+
+{{#if error}}
+<div class="alert alert-danger alert-dismissible fade show">
+    <i class="fas fa-exclamation-circle"></i> {{error}}
+    <button type="button" class="close" data-dismiss="alert">&times;</button>
+</div>
+{{/if}}
+
+<div class="card shadow">
+    <div class="card-body">
+        <form method="POST" action="/admin/vouchers/edit/{{voucher._id}}">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Mã Voucher <span class="text-danger">*</span></label>
+                        <input type="text" name="code" class="form-control" required value="{{voucher.code}}"
+                            style="text-transform: uppercase;">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Loại giảm giá <span class="text-danger">*</span></label>
+                        <select name="discountType" class="form-control" required>
+                            <option value="percentage" {{#if (eq voucher.discountType 'percentage' )}}selected{{/if}}>
+                                Phần trăm (%)</option>
+                            <option value="fixed" {{#if (eq voucher.discountType 'fixed' )}}selected{{/if}}>Số tiền cố
+                                định (VNĐ)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Mô tả <span class="text-danger">*</span></label>
+                <textarea name="description" class="form-control" rows="2" required>{{voucher.description}}</textarea>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label>Giá trị giảm <span class="text-danger">*</span></label>
+                        <input type="number" name="discountValue" class="form-control" required min="0" step="0.01"
+                            value="{{voucher.discountValue}}">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label>Đơn hàng tối thiểu</label>
+                        <input type="number" name="minOrderValue" class="form-control" min="0" step="1000"
+                            value="{{voucher.minOrderValue}}">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label>Giảm tối đa</label>
+                        <input type="number" name="maxDiscount" class="form-control" min="0" step="1000"
+                            value="{{voucher.maxDiscount}}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label>Số lần sử dụng tối đa</label>
+                        <input type="number" name="usageLimit" class="form-control" min="1"
+                            value="{{voucher.usageLimit}}">
+                        <small class="text-muted">Đã dùng: {{voucher.usedCount}} lần</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label>Ngày bắt đầu <span class="text-danger">*</span></label>
+                        <input type="datetime-local" name="validFrom" class="form-control" required
+                            value="{{voucher.validFromFormatted}}">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label>Ngày kết thúc <span class="text-danger">*</span></label>
+                        <input type="datetime-local" name="validTo" class="form-control" required
+                            value="{{voucher.validToFormatted}}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="custom-control custom-checkbox">
+                    <input type="checkbox" class="custom-control-input" id="isActive" name="isActive" {{#if
+                        voucher.isActive}}checked{{/if}}>
+                    <label class="custom-control-label" for="isActive">Kích hoạt</label>
+                </div>
+            </div>
+
+            <hr>
+            <div class="form-group mb-0">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Lưu thay đổi
+                </button>
+                <a href="/admin/vouchers" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Hủy
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

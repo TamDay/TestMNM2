@@ -1,0 +1,83 @@
+<!-- Breadcrumbs-->
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a href="/admin">Bảng điều khiển</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="/admin/admins">Quản lý Admin</a>
+    </li>
+    <li class="breadcrumb-item active">Tạo Admin mới</li>
+</ol>
+
+<div class="card mb-3">
+    <div class="card-header">
+        <i class="fas fa-user-plus"></i> Tạo tài khoản Admin mới
+    </div>
+    <div class="card-body">
+        {{#if error}}
+        <div class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-circle"></i> {{error}}
+        </div>
+        {{/if}}
+        <form method="POST" action="/admin/admins/create" id="createAdminForm" onsubmit="return validateForm()">
+            <div class="form-group">
+                <label for="name">Họ và tên <span class="text-danger">*</span></label>
+                <input type="text" name="name" class="form-control" id="name" placeholder="Nhập họ và tên" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email <span class="text-danger">*</span></label>
+                <input type="email" name="email" class="form-control" id="email" placeholder="Nhập email" required>
+                <small class="form-text text-muted">Email sẽ được dùng để đăng nhập</small>
+            </div>
+            <div class="form-group">
+                <label for="password">Mật khẩu <span class="text-danger">*</span></label>
+                <input type="password" name="password" class="form-control" id="password" placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)" required minlength="6">
+                <small class="form-text text-muted">Mật khẩu phải có ít nhất 6 ký tự</small>
+            </div>
+            <div class="form-group">
+                <label for="confirmPassword">Xác nhận mật khẩu <span class="text-danger">*</span></label>
+                <input type="password" name="confirmPassword" class="form-control" id="confirmPassword" placeholder="Nhập lại mật khẩu" required minlength="6">
+                <small class="form-text text-danger" id="passwordMatchError" style="display: none;">Mật khẩu xác nhận không khớp</small>
+            </div>
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Tạo Admin
+                </button>
+                <a href="/admin/admins" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Hủy
+                </a>
+            </div>
+        </form>
+        
+        <script>
+            function validateForm() {
+                const password = document.getElementById('password').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                const errorElement = document.getElementById('passwordMatchError');
+                
+                if (password !== confirmPassword) {
+                    errorElement.style.display = 'block';
+                    return false;
+                } else {
+                    errorElement.style.display = 'none';
+                }
+                
+                return true;
+            }
+            
+            // Kiểm tra mật khẩu khi người dùng nhập
+            document.getElementById('confirmPassword').addEventListener('input', function() {
+                const password = document.getElementById('password').value;
+                const confirmPassword = this.value;
+                const errorElement = document.getElementById('passwordMatchError');
+                
+                if (confirmPassword && password !== confirmPassword) {
+                    errorElement.style.display = 'block';
+                } else {
+                    errorElement.style.display = 'none';
+                }
+            });
+        </script>
+    </div>
+</div>
+

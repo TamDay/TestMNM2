@@ -1,0 +1,241 @@
+<!-- Breadcrumbs-->
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a href="/admin">Bảng điều khiển</a>
+    </li>
+    <li class="breadcrumb-item active">Lịch phòng họp</li>
+</ol>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Lịch phòng họp</h1>
+    <div>
+        <a href="/admin/bookings" class="btn btn-info">
+            <i class="fas fa-chart-bar"></i> Thống kê
+        </a>
+        <a href="/admin/products" class="btn btn-success">
+            <i class="fas fa-door-open"></i> Quản lý phòng họp
+        </a>
+        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#quickBookingModal">
+            <i class="fas fa-plus"></i> Đặt lịch họp
+        </button>
+    </div>
+</div>
+
+{{#if error}}
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="fas fa-exclamation-circle"></i> {{error}}
+    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+{{/if}}
+{{#if success}}
+<div class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="fas fa-check-circle"></i> {{success}}
+    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+{{/if}}
+
+<!-- Calendar Controls -->
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="row align-items-center">
+            <div class="col-md-4">
+                <form method="GET" action="/admin/calendar" id="roomFilterForm">
+                    <div class="form-group mb-0">
+                        <label for="roomFilter">Lọc theo phòng:</label>
+                        <select class="form-control" id="roomFilter" name="room"
+                            onchange="document.getElementById('roomFilterForm').submit();">
+                            <option value="">Tất cả phòng</option>
+                            {{#each rooms}}
+                            <option value="{{this.roomNumber}}" {{#if (isEqual this.roomNumber
+                                ../selectedRoom)}}selected{{/if}}>
+                                {{this.name}} ({{this.roomNumber}})
+                            </option>
+                            {{/each}}
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="btn-group" role="group">
+                    <a href="/admin/calendar?view=timeGridDay{{#if selectedRoom}}&room={{selectedRoom}}{{/if}}"
+                        class="btn btn-sm {{#if (isEqual currentView 'timeGridDay')}}btn-primary{{else}}btn-outline-primary{{/if}}">
+                        Ngày
+                    </a>
+                    <a href="/admin/calendar?view=timeGridWeek{{#if selectedRoom}}&room={{selectedRoom}}{{/if}}"
+                        class="btn btn-sm {{#if (isEqual currentView 'timeGridWeek')}}btn-primary{{else}}btn-outline-primary{{/if}}">
+                        Tuần
+                    </a>
+                    <a href="/admin/calendar?view=dayGridMonth{{#if selectedRoom}}&room={{selectedRoom}}{{/if}}"
+                        class="btn btn-sm {{#if (isEqual currentView 'dayGridMonth')}}btn-primary{{else}}btn-outline-primary{{/if}}">
+                        Tháng
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4 text-right">
+                <small class="text-muted">
+                    Lịch phòng họp trong ngày: {{currentDate}}
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Calendar Container -->
+<div class="card mb-3">
+    <div class="card-header">
+        <i class="fas fa-calendar-alt"></i> Lịch phòng họp
+    </div>
+    <div class="card-body">
+        <div id="calendar"></div>
+    </div>
+</div>
+
+<!-- Quick Booking Modal -->
+<div class="modal fade" id="quickBookingModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <form action="/admin/calendar/quick-booking" method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title">Đặt lịch họp nhanh</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="bookingRoom">Phòng họp <span class="text-danger">*</span></label>
+                        <select class="form-control" id="bookingRoom" name="roomName" required>
+                            <option value="">-- Chọn phòng --</option>
+                            {{#each rooms}}
+                            <option value="{{this.name}}">{{this.name}} ({{this.roomNumber}}) - Sức chứa:
+                                {{this.capacity}} người</option>
+                            {{/each}}
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="bookingStartTime">Thời gian bắt đầu <span
+                                        class="text-danger">*</span></label>
+                                <input type="datetime-local" class="form-control" id="bookingStartTime" name="startTime"
+                                    required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="bookingEndTime">Thời gian kết thúc <span
+                                        class="text-danger">*</span></label>
+                                <input type="datetime-local" class="form-control" id="bookingEndTime" name="endTime"
+                                    required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookingUserName">Tên người đặt <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="bookingUserName" name="userName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookingUserEmail">Email <span class="text-danger">*</span></label>
+                        <input type="email" class="form-control" id="bookingUserEmail" name="userEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookingNumberOfPeople">Số người tham gia <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="bookingNumberOfPeople" name="numberOfPeople"
+                            min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookingNotes">Ghi chú</label>
+                        <textarea class="form-control" id="bookingNotes" name="notes" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Đặt lịch</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Reschedule Modal -->
+<div class="modal fade" id="rescheduleModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form id="rescheduleForm" method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title">Cập nhật thời gian</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p>Bạn có chắc chắn muốn thay đổi thời gian cuộc họp?</p>
+                    <div class="form-group">
+                        <label>Thời gian bắt đầu mới:</label>
+                        <input type="datetime-local" class="form-control" id="newStartTime" name="startTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Thời gian kết thúc mới:</label>
+                        <input type="datetime-local" class="form-control" id="newEndTime" name="endTime" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Cập nhật</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Embed calendar data from server -->
+<script>
+    window.calendarBookings = {{{bookingsJSON}}};
+    window.calendarRooms = {{{roomsJSON}}};
+</script>
+
+<!-- FullCalendar CSS -->
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css" rel="stylesheet">
+
+<!-- FullCalendar JS -->
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.10/locales/vi.global.min.js"></script>
+
+<!-- Custom Calendar Script -->
+<script src="/js/admin-calendar.js"></script>
+
+<style>
+    #calendar {
+        max-width: 100%;
+        margin: 0 auto;
+    }
+
+    .fc-event {
+        cursor: pointer;
+    }
+
+    .fc-event-pending {
+        background-color: #ffc107;
+        border-color: #ffc107;
+    }
+
+    .fc-event-confirmed {
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+    .fc-event-completed {
+        background-color: #17a2b8;
+        border-color: #17a2b8;
+    }
+
+    .fc-event-cancelled {
+        background-color: #dc3545;
+        border-color: #dc3545;
+        text-decoration: line-through;
+    }
+</style>

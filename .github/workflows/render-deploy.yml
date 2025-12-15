@@ -1,0 +1,36 @@
+name: Deploy Node.js to Render
+on:
+  push:
+    branches:
+      - main  # Hoặc 'master' tùy tên nhánh chính của bạn
+
+jobs:
+  # Job 1: Build & Test (Kiểm tra code trước)
+  build-and-test:
+    name: 🏗️ Build & Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🚚 Get latest code
+        uses: actions/checkout@v4
+
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          
+      - name: 📦 Install dependencies
+        run: npm ci
+
+      # Nếu bạn có viết test thì bỏ comment dòng dưới
+      # - name: 🧪 Run Test
+      #   run: npm test
+
+  # Job 2: Deploy (Chỉ chạy nếu Job 1 thành công)
+  deploy:
+    name: 🚀 Trigger Render Deploy
+    needs: build-and-test # Bắt buộc phải xong job trên mới làm job này
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🔔 Call Render Webhook
+        # Lệnh này sẽ gọi vào cái link bí mật để Render bắt đầu deploy
+        run: curl -X POST ${{ secrets.RENDER_DEPLOY_HOOK }}

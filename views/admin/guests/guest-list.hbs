@@ -1,0 +1,79 @@
+<!-- Breadcrumbs-->
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a href="/admin">Bảng điều khiển</a>
+    </li>
+    <li class="breadcrumb-item active">Quản lý Người dùng</li>
+</ol>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Quản lý Người dùng</h1>
+</div>
+
+{{#if error}}
+<div class="alert alert-danger" role="alert">
+    <i class="fas fa-exclamation-circle"></i> {{error}}
+</div>
+{{/if}}
+{{#if success}}
+<div class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="fas fa-check-circle"></i> {{success}}
+    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+{{/if}}
+
+<!-- Debug info (có thể xóa sau) -->
+<div class="alert alert-info small" style="display: none;">
+    <strong>Debug:</strong> Số lượng users: {{users.length}}<br>
+    {{#if users}}
+        Users có dữ liệu: Có<br>
+        User đầu tiên: {{#if users.[0]}}{{users.[0].name}} - {{users.[0].email}}{{else}}Không có{{/if}}
+    {{else}}
+        Users có dữ liệu: Không
+    {{/if}}
+</div>
+
+<!-- DataTables Example -->
+<div class="card mb-3">
+    <div class="card-header">
+        <i class="fas fa-users"></i> Danh sách Người dùng
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Họ và tên</th>
+                        <th>Email</th>
+                        <th>Ngày đăng ký</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#if users}}
+                        {{#each users}}
+                        <tr>
+                            <td>{{add @index 1}}</td>
+                            <td>{{this.name}}</td>
+                            <td>{{this.email}}</td>
+                            <td>{{#if this.createdAt}}{{formatDate this.createdAt}}{{else}}N/A{{/if}}</td>
+                            <td>
+                                <span class="badge badge-primary">Người dùng</span>
+                            </td>
+                        </tr>
+                        {{/each}}
+                    {{else}}
+                        <tr>
+                            <td colspan="5" class="text-center">Chưa có người dùng nào trong hệ thống</td>
+                        </tr>
+                    {{/if}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer small text-muted">Tổng số: {{users.length}} người dùng</div>
+</div>
+

@@ -1,0 +1,80 @@
+<!-- Breadcrumbs-->
+<ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/admin">Bảng điều khiển</a></li>
+    <li class="breadcrumb-item"><a href="/admin/services">Quản lý Dịch vụ</a></li>
+    <li class="breadcrumb-item active">Sửa Dịch vụ</li>
+</ol>
+
+<h1 class="h3 mb-4">Sửa Dịch vụ: {{service.name}}</h1>
+
+<div class="card shadow">
+    <div class="card-body">
+        <form method="POST" action="/admin/services/edit/{{service._id}}">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Tên dịch vụ <span class="text-danger">*</span></label>
+                        <input type="text" name="name" class="form-control" required value="{{service.name}}">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Danh mục <span class="text-danger">*</span></label>
+                        <select name="category" class="form-control" required>
+                            <option value="Catering" {{#if (eq service.category 'Catering' )}}selected{{/if}}>Catering
+                            </option>
+                            <option value="Beverage" {{#if (eq service.category 'Beverage' )}}selected{{/if}}>Beverage
+                            </option>
+                            <option value="Technical" {{#if (eq service.category 'Technical' )}}selected{{/if}}>
+                                Technical</option>
+                            <option value="Cleaning" {{#if (eq service.category 'Cleaning' )}}selected{{/if}}>Cleaning
+                            </option>
+                            <option value="Decoration" {{#if (eq service.category 'Decoration' )}}selected{{/if}}>
+                                Decoration</option>
+                            <option value="Other" {{#if (eq service.category 'Other' )}}selected{{/if}}>Other</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Mô tả</label>
+                <textarea name="description" class="form-control" rows="3">{{service.description}}</textarea>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Giá (VNĐ) <span class="text-danger">*</span></label>
+                        <input type="number" name="price" class="form-control" required min="0"
+                            value="{{service.price}}">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Đơn vị</label>
+                        <input type="text" name="unit" class="form-control" value="{{service.unit}}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="custom-control custom-checkbox">
+                    <input type="checkbox" class="custom-control-input" id="isActive" name="isActive" {{#if
+                        service.isActive}}checked{{/if}}>
+                    <label class="custom-control-label" for="isActive">Kích hoạt</label>
+                </div>
+            </div>
+
+            <hr>
+            <div class="form-group mb-0">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Lưu thay đổi
+                </button>
+                <a href="/admin/services" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Hủy
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

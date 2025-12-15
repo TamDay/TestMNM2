@@ -1,0 +1,161 @@
+<!-- Breadcrumbs-->
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a href="/admin">Bảng điều khiển</a>
+    </li>
+    <li class="breadcrumb-item active">Quản lý Voucher</li>
+</ol>
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Quản lý Voucher & Khuyến mãi</h1>
+    <a href="/admin/vouchers/add" class="btn btn-primary shadow-sm">
+        <i class="fas fa-plus fa-sm"></i> Thêm Voucher Mới
+    </a>
+</div>
+
+{{#if success}}
+<div class="alert alert-success alert-dismissible fade show">
+    <i class="fas fa-check-circle"></i>
+    {{#if (eq success 'created')}}Tạo voucher thành công!{{/if}}
+    {{#if (eq success 'updated')}}Cập nhật voucher thành công!{{/if}}
+    {{#if (eq success 'deleted')}}Xóa voucher thành công!{{/if}}
+    {{#if (eq success 'toggled')}}Cập nhật trạng thái thành công!{{/if}}
+    <button type="button" class="close" data-dismiss="alert">&times;</button>
+</div>
+{{/if}}
+
+{{#if error}}
+<div class="alert alert-danger alert-dismissible fade show">
+    <i class="fas fa-exclamation-circle"></i> {{error}}
+    <button type="button" class="close" data-dismiss="alert">&times;</button>
+</div>
+{{/if}}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Danh sách Voucher</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered" width="100%">
+                <thead>
+                    <tr>
+                        <th>Mã</th>
+                        <th>Mô tả</th>
+                        <th>Loại</th>
+                        <th>Giá trị</th>
+                        <th>Đơn tối thiểu</th>
+                        <th>Sử dụng</th>
+                        <th>Thời hạn</th>
+                        <th>Trạng thái</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#if vouchers}}
+                    {{#each vouchers}}
+                    <tr>
+                        <td><strong>{{this.code}}</strong></td>
+                        <td>{{this.description}}</td>
+                        <td>
+                            {{#if (eq this.discountType 'percentage')}}
+                            <span class="badge badge-info">Phần trăm</span>
+                            {{else}}
+                            <span class="badge badge-success">Cố định</span>
+                            {{/if}}
+                        </td>
+                        <td>
+                            {{#if (eq this.discountType 'percentage')}}
+                            {{this.discountValue}}%
+                            {{else}}
+                            {{this.discountValue}} VNĐ
+                            {{/if}}
+                        </td>
+                        <td>{{this.minOrderValue}} VNĐ</td>
+                        <td>
+                            {{this.usedCount}}
+                            {{#if this.usageLimit}}
+                            / {{this.usageLimit}}
+                            {{else}}
+                            / ∞
+                            {{/if}}
+                        </td>
+                        <td>
+                            <small>{{formatDate this.validFrom}}</small><br>
+                            <small>đến {{formatDate this.validTo}}</small>
+                        </td>
+                        <td>
+                            {{#if this.isExpired}}
+                            <span class="badge badge-danger">Hết hạn</span>
+                            {{else if this.isNotStarted}}
+                            <span class="badge badge-warning">Chưa bắt đầu</span>
+                            {{else if this.isUsedUp}}
+                            <span class="badge badge-secondary">Đã dùng hết</span>
+                            {{else if this.isActive}}
+                            <span class="badge badge-success">Hoạt động</span>
+                            {{else}}
+                            <span class="badge badge-secondary">Tạm dừng</span>
+                            {{/if}}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="/admin/vouchers/edit/{{this._id}}" class="btn btn-warning" title="Sửa">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form action="/admin/vouchers/toggle/{{this._id}}" method="POST"
+                                    style="display: inline;">
+                                    <button type="submit"
+                                        class="btn {{#if this.isActive}}btn-secondary{{else}}btn-success{{/if}}"
+                                        title="{{#if this.isActive}}Tắt{{else}}Bật{{/if}}">
+                                        <i class="fas fa-power-off"></i>
+                                    </button>
+                                </form>
+                                <button class="btn btn-danger" onclick="confirmDelete('{{this._id}}', '{{this.code}}')"
+                                    title="Xóa">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {{/each}}
+                    {{else}}
+                    <tr>
+                        <td colspan="9" class="text-center">
+                            Chưa có voucher nào. <a href="/admin/vouchers/add">Thêm voucher mới</a>
+                        </td>
+                    </tr>
+                    {{/if}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Xác nhận xóa</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                Bạn có chắc muốn xóa voucher <strong id="voucherCode"></strong>?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                <form id="deleteForm" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">Xóa</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function confirmDelete(id, code) {
+        document.getElementById('voucherCode').textContent = code;
+        document.getElementById('deleteForm').action = '/admin/vouchers/delete/' + id;
+        $('#deleteModal').modal('show');
+    }
+</script>

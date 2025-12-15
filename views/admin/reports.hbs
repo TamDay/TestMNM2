@@ -1,0 +1,237 @@
+<!-- Breadcrumbs-->
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a href="/admin">Bảng điều khiển</a>
+    </li>
+    <li class="breadcrumb-item active">Báo cáo Doanh thu</li>
+</ol>
+
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Báo cáo Doanh thu</h1>
+</div>
+
+{{#if error}}
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="fas fa-exclamation-circle"></i> {{error}}
+    <button type="button" class="close" data-dismiss="alert">
+        <span>&times;</span>
+    </button>
+</div>
+{{/if}}
+
+<!-- Stats Cards Row -->
+<div class="row">
+    <!-- Tháng này -->
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Doanh thu tháng này
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            {{#if thisMonth.revenue}}
+                            {{thisMonth.revenue}} VNĐ
+                            {{else}}
+                            0 VNĐ
+                            {{/if}}
+                        </div>
+                        <small class="text-muted">{{thisMonth.count}} đặt phòng</small>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tháng trước -->
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Doanh thu tháng trước
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            {{#if lastMonth.revenue}}
+                            {{lastMonth.revenue}} VNĐ
+                            {{else}}
+                            0 VNĐ
+                            {{/if}}
+                        </div>
+                        <small class="text-muted">{{lastMonth.count}} đặt phòng</small>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-chart-line fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Năm nay -->
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            Doanh thu năm nay
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            {{#if year.revenue}}
+                            {{year.revenue}} VNĐ
+                            {{else}}
+                            0 VNĐ
+                            {{/if}}
+                        </div>
+                        <small class="text-muted">{{year.count}} đặt phòng</small>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Revenue Chart -->
+<div class="row">
+    <div class="col-xl-8 col-lg-7">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Biểu đồ Doanh thu 12 tháng gần nhất</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Rooms -->
+    <div class="col-xl-4 col-lg-5">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Top 5 Phòng Doanh thu Cao</h6>
+            </div>
+            <div class="card-body">
+                {{#if topRooms}}
+                <div class="list-group">
+                    {{#each topRooms}}
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{#if this._id}}{{this._id.name}}{{else}}N/A{{/if}}</h6>
+                            <small class="text-success font-weight-bold">{{this.revenue}} VNĐ</small>
+                        </div>
+                        <small class="text-muted">{{this.bookings}} lượt đặt</small>
+                    </div>
+                    {{/each}}
+                </div>
+                {{else}}
+                <p class="text-center text-muted">Chưa có dữ liệu</p>
+                {{/if}}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script>
+    // Prepare data for chart
+    const monthlyData = {{{ json monthlyRevenue }}};
+
+    const labels = monthlyData.map(item => {
+        const monthNames = ['Th1', 'Th2', 'Th3', 'Th4', 'Th5', 'Th6', 'Th7', 'Th8', 'Th9', 'Th10', 'Th11', 'Th12'];
+        return monthNames[item._id.month - 1] + ' ' + item._id.year;
+    });
+
+    const revenues = monthlyData.map(item => item.revenue);
+    const counts = monthlyData.map(item => item.count);
+
+    // Create chart
+    const ctx = document.getElementById('revenueChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Doanh thu (VNĐ)',
+                data: revenues,
+                borderColor: '#4e73df',
+                backgroundColor: 'rgba(78, 115, 223, 0.05)',
+                borderWidth: 2,
+                tension: 0.3,
+                fill: true
+            }, {
+                label: 'Số lượt đặt',
+                data: counts,
+                borderColor: '#1cc88a',
+                backgroundColor: 'rgba(28, 200, 138, 0.05)',
+                borderWidth: 2,
+                tension: 0.3,
+                fill: true,
+                yAxisID: 'y1'
+            }]
+        },
+        options: {
+            responsive: true,
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            scales: {
+                y: {
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                    title: {
+                        display: true,
+                        text: 'Doanh thu (VNĐ)'
+                    }
+                },
+                y1: {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    title: {
+                        display: true,
+                        text: 'Số lượt đặt'
+                    },
+                    grid: {
+                        drawOnChartArea: false,
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top'
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function (context) {
+                            let label = context.dataset.label || '';
+                            if (label) {
+                                label += ': ';
+                            }
+                            if (context.parsed.y !== null) {
+                                if (context.datasetIndex === 0) {
+                                    label += new Intl.NumberFormat('vi-VN').format(context.parsed.y) + ' VNĐ';
+                                } else {
+                                    label += context.parsed.y + ' lượt';
+                                }
+                            }
+                            return label;
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>

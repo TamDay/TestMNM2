@@ -1,0 +1,127 @@
+<!-- Breadcrumbs-->
+<ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/admin">Bảng điều khiển</a></li>
+    <li class="breadcrumb-item active">Quản lý Thiết bị</li>
+</ol>
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Quản lý Thiết bị</h1>
+    <a href="/admin/equipment/add" class="btn btn-primary shadow-sm">
+        <i class="fas fa-plus fa-sm"></i> Thêm Thiết bị Mới
+    </a>
+</div>
+
+{{#if success}}
+<div class="alert alert-success alert-dismissible fade show">
+    <i class="fas fa-check-circle"></i>
+    {{#if (eq success 'created')}}Tạo thiết bị thành công!{{/if}}
+    {{#if (eq success 'updated')}}Cập nhật thiết bị thành công!{{/if}}
+    {{#if (eq success 'deleted')}}Xóa thiết bị thành công!{{/if}}
+    <button type="button" class="close" data-dismiss="alert">&times;</button>
+</div>
+{{/if}}
+
+{{#if error}}
+<div class="alert alert-danger alert-dismissible fade show">
+    <i class="fas fa-exclamation-circle"></i> {{error}}
+    <button type="button" class="close" data-dismiss="alert">&times;</button>
+</div>
+{{/if}}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Danh sách Thiết bị</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" width="100%">
+                <thead>
+                    <tr>
+                        <th>Mã</th>
+                        <th>Tên thiết bị</th>
+                        <th>Danh mục</th>
+                        <th>Trạng thái</th>
+                        <th>Phòng</th>
+                        <th>Giá</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#if equipment}}
+                    {{#each equipment}}
+                    <tr>
+                        <td><strong>{{this.code}}</strong></td>
+                        <td>{{this.name}}</td>
+                        <td><span class="badge badge-secondary">{{this.category}}</span></td>
+                        <td>
+                            {{#if (eq this.status 'available')}}
+                            <span class="badge badge-success">Sẵn sàng</span>
+                            {{else if (eq this.status 'in-use')}}
+                            <span class="badge badge-primary">Đang dùng</span>
+                            {{else if (eq this.status 'maintenance')}}
+                            <span class="badge badge-warning">Bảo trì</span>
+                            {{else if (eq this.status 'broken')}}
+                            <span class="badge badge-danger">Hỏng</span>
+                            {{/if}}
+                        </td>
+                        <td>
+                            {{#if this.roomId}}
+                            {{this.roomId.name}}
+                            {{else}}
+                            <span class="text-muted">Chưa gán</span>
+                            {{/if}}
+                        </td>
+                        <td>{{this.price}} VNĐ</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="/admin/equipment/edit/{{this._id}}" class="btn btn-warning" title="Sửa">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button class="btn btn-danger" onclick="confirmDelete('{{this._id}}', '{{this.code}}')"
+                                    title="Xóa">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {{/each}}
+                    {{else}}
+                    <tr>
+                        <td colspan="7" class="text-center">
+                            Chưa có thiết bị nào. <a href="/admin/equipment/add">Thêm thiết bị mới</a>
+                        </td>
+                    </tr>
+                    {{/if}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Xác nhận xóa</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                Bạn có chắc muốn xóa thiết bị <strong id="equipmentCode"></strong>?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                <form id="deleteForm" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">Xóa</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function confirmDelete(id, code) {
+        document.getElementById('equipmentCode').textContent = code;
+        document.getElementById('deleteForm').action = '/admin/equipment/delete/' + id;
+        $('#deleteModal').modal('show');
+    }
+</script>

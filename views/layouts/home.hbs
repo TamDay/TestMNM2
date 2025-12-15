@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Đặt Phòng Họp - Meeting Room Booking</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="" name="keywords">
+    <meta content="" name="description">
+
+    <!-- Favicon -->
+    <link href="img/favicon.ico" rel="icon">
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Icon Font Stylesheet -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link href="lib/animate/animate.min.css" rel="stylesheet">
+    <link href="lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+    <link href="lib/tempusdominus/css/tempusdominus-bootstrap-4.min.css" rel="stylesheet" />
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Template Stylesheet -->
+    <link href="css/style.css" rel="stylesheet">
+
+    <!-- Chatbot Stylesheet -->
+    <link href="css/chatbot.css" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container-xxl bg-white p-0">
+        <!-- Spinner Start -->
+        <div id="spinner"
+            class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+            <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                <span class="sr-only">Loading...</span>
+            </div>
+        </div>
+        <!-- Spinner End -->
+
+        <!-- Header Start -->
+        <div class="container-fluid bg-dark px-0" style="position: sticky; top: 0; z-index: 1000;">
+            <div class="row gx-0">
+                <div class="col-lg-3 bg-dark d-none d-lg-block">
+                    <a href="/"
+                        class="navbar-brand w-100 h-100 m-0 p-0 d-flex align-items-center justify-content-center">
+                        <h1 class="m-0 text-primary text-uppercase">Meeting Room</h1>
+                    </a>
+                </div>
+                <div class="col-lg-9">
+                    <div class="row gx-0 bg-white d-none d-lg-flex">
+                        <div class="col-lg-7 px-5 text-start">
+                            <div class="h-100 d-inline-flex align-items-center py-2 me-4">
+                                <i class="fa fa-envelope text-primary me-2"></i>
+                                <p class="mb-0">info@example.com</p>
+                            </div>
+                            <div class="h-100 d-inline-flex align-items-center py-2">
+                                <i class="fa fa-phone-alt text-primary me-2"></i>
+                                <p class="mb-0">+012 345 6789</p>
+                            </div>
+                        </div>
+                        <div class="col-lg-5 px-5 text-end">
+                            <div class="d-inline-flex align-items-center py-2">
+                                <a class="me-3" href=""><i class="fab fa-facebook-f"></i></a>
+                                <a class="me-3" href=""><i class="fab fa-twitter"></i></a>
+                                <a class="me-3" href=""><i class="fab fa-linkedin-in"></i></a>
+                                <a class="me-3" href=""><i class="fab fa-instagram"></i></a>
+                                <a class="" href=""><i class="fab fa-youtube"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <nav class="navbar navbar-expand-lg bg-dark navbar-dark px-3 py-2">
+                        <a href="/" class="navbar-brand d-block d-lg-none">
+                            <h1 class="m-0 text-primary text-uppercase">Meeting Room</h1>
+                        </a>
+                        <button type="button" class="navbar-toggler" data-bs-toggle="collapse"
+                            data-bs-target="#navbarCollapse">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                        <div class="collapse navbar-collapse" id="navbarCollapse">
+                            <div class="navbar-nav mx-auto align-items-lg-center py-2 py-lg-0">
+                                <a href="/" class="nav-item nav-link {{#if (isActive '/')}}active{{/if}}">Trang chủ</a>
+                                <a href="/about" class="nav-item nav-link {{#if (isActive '/about')}}active{{/if}}">Giới
+                                    thiệu</a>
+                                <a href="/service"
+                                    class="nav-item nav-link {{#if (isActive '/service')}}active{{/if}}">Tiện ích</a>
+                                <a href="/room" class="nav-item nav-link {{#if (isActive '/room')}}active{{/if}}">Phòng
+                                    họp</a>
+                                <div class="nav-item dropdown">
+                                    <a href="#"
+                                        class="nav-link dropdown-toggle {{#if (isActive '/pages')}}active{{/if}}"
+                                        data-bs-toggle="dropdown">Trang</a>
+                                    <div class="dropdown-menu rounded-0 m-0">
+                                        <a href="/booking" class="dropdown-item">Đặt phòng họp</a>
+                                        <a href="/team" class="dropdown-item">Đội ngũ</a>
+                                        <a href="/testimonial" class="dropdown-item">Đánh giá</a>
+                                    </div>
+                                </div>
+                                <a href="/contact"
+                                    class="nav-item nav-link {{#if (isActive '/contact')}}active{{/if}}">Liên hệ</a>
+                            </div>
+                            <div class="d-flex align-items-center ms-lg-3 gap-2">
+                                {{#if userName}}
+                                <div class="dropdown d-none d-lg-block">
+                                    <button class="btn btn-outline-light py-2 px-4 dropdown-toggle" type="button"
+                                        id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fa fa-user me-2"></i>{{userName}}
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                        <li><a class="dropdown-item" href="/booking-history"><i
+                                                    class="fas fa-history me-2"></i>Lịch sử đặt phòng</a></li>
+                                        {{#if (isEqual userRole 'admin')}}
+                                        <li>
+                                            <hr class="dropdown-divider">
+                                        </li>
+                                        <li><a class="dropdown-item" href="/admin"><i
+                                                    class="fas fa-shield-alt me-2"></i>Trang Admin</a></li>
+                                        {{/if}}
+                                        <li>
+                                            <hr class="dropdown-divider">
+                                        </li>
+                                        <li><a class="dropdown-item" href="/logout"><i
+                                                    class="fas fa-sign-out-alt me-2"></i>Đăng xuất</a></li>
+                                    </ul>
+                                </div>
+                                <div class="dropdown d-lg-none">
+                                    <button class="btn btn-outline-light btn-sm py-1 px-3 dropdown-toggle" type="button"
+                                        id="userDropdownMobile" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fa fa-user me-1"></i>{{userName}}
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdownMobile">
+                                        <li><a class="dropdown-item" href="/booking-history"><i
+                                                    class="fas fa-history me-2"></i>Lịch sử đặt phòng</a></li>
+                                        {{#if (isEqual userRole 'admin')}}
+                                        <li>
+                                            <hr class="dropdown-divider">
+                                        </li>
+                                        <li><a class="dropdown-item" href="/admin"><i
+                                                    class="fas fa-shield-alt me-2"></i>Trang Admin</a></li>
+                                        {{/if}}
+                                        <li>
+                                            <hr class="dropdown-divider">
+                                        </li>
+                                        <li><a class="dropdown-item" href="/logout"><i
+                                                    class="fas fa-sign-out-alt me-2"></i>Đăng xuất</a></li>
+                                    </ul>
+                                </div>
+                                {{else}}
+                                <a href="/login"
+                                    class="btn btn-outline-light py-2 px-4 me-2 d-none d-lg-inline-block">Đăng nhập</a>
+                                <a href="/register" class="btn btn-primary py-2 px-4 d-none d-lg-inline-block">Đăng
+                                    ký</a>
+                                <a href="/login" class="btn btn-outline-light btn-sm py-1 px-3 me-2 d-lg-none">Đăng
+                                    nhập</a>
+                                <a href="/register" class="btn btn-primary btn-sm py-1 px-3 d-lg-none">Đăng ký</a>
+                                {{/if}}
+                            </div>
+                        </div>
+                    </nav>
+                </div>
+            </div>
+        </div>
+        <!-- Header End -->
+
+
+        <!-- Carousel Start -->
+        <div class="container-fluid p-0 mb-5" id="carousel-section" style="display: none;">
+            <div id="header-carousel" class="carousel slide" data-bs-ride="carousel">
+                <div class="carousel-inner">
+                    <div class="carousel-item active">
+                        <img class="w-100" src="img/carousel-1.jpg" alt="Image">
+                        <div class="carousel-caption d-flex flex-column align-items-center justify-content-center">
+                            <div class="p-3" style="max-width: 700px;">
+                                <h6 class="section-title text-white text-uppercase mb-3 animated slideInDown">Đặt Phòng
+                                    Họp</h6>
+                                <h1 class="display-3 text-white mb-4 animated slideInDown">Hệ Thống Đặt Phòng Họp Chuyên
+                                    Nghiệp</h1>
+                                <a href="/room" class="btn btn-primary py-md-3 px-md-5 me-3 animated slideInLeft">Danh
+                                    sách phòng họp</a>
+                                <a href="/booking" class="btn btn-light py-md-3 px-md-5 animated slideInRight">Đặt phòng
+                                    họp</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="carousel-item">
+                        <img class="w-100" src="img/carousel-2.jpg" alt="Image">
+                        <div class="carousel-caption d-flex flex-column align-items-center justify-content-center">
+                            <div class="p-3" style="max-width: 700px;">
+                                <h6 class="section-title text-white text-uppercase mb-3 animated slideInDown">Đặt Phòng
+                                    Họp</h6>
+                                <h1 class="display-3 text-white mb-4 animated slideInDown">Đặt phòng nhanh chóng & tiện
+                                    lợi</h1>
+                                <a href="/room" class="btn btn-primary py-md-3 px-md-5 me-3 animated slideInLeft">Xem
+                                    phòng họp</a>
+                                <a href="/booking" class="btn btn-light py-md-3 px-md-5 animated slideInRight">Đặt
+                                    ngay</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#header-carousel"
+                    data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Previous</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#header-carousel"
+                    data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Next</span>
+                </button>
+            </div>
+        </div>
+        <!-- Carousel End -->
+        <!-- Booking Start -->
+        <div class="container-fluid booking pb-5 wow fadeIn" id="booking-section" data-wow-delay="0.1s"
+            style="display: none;">
+            <div class="container">
+                <div class="bg-white shadow" style="padding: 35px;">
+                    <div class="row g-2">
+                        <div class="col-md-10">
+                            <div class="row g-2">
+                                <div class="col-md-3">
+                                    <div class="date" id="date1" data-target-input="nearest">
+                                        <input type="text" class="form-control datetimepicker-input"
+                                            placeholder="Thời gian bắt đầu" data-target="#date1"
+                                            data-toggle="datetimepicker" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="date" id="date2" data-target-input="nearest">
+                                        <input type="text" class="form-control datetimepicker-input"
+                                            placeholder="Thời gian kết thúc" data-target="#date2"
+                                            data-toggle="datetimepicker" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <select class="form-select" id="booking-people">
+                                        <option value="">Số người tham dự</option>
+                                        <option value="6">Đến 6 người</option>
+                                        <option value="10">Đến 10 người</option>
+                                        <option value="20">Đến 20 người</option>
+                                        <option value="30">Đến 30 người</option>
+                                        <option value="50">Trên 30 người</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="dropdown w-100">
+                                        <button
+                                            class="btn btn-light border w-100 d-flex justify-content-between align-items-center"
+                                            type="button" id="equipmentDropdown" data-bs-toggle="dropdown"
+                                            aria-expanded="false">
+                                            <span class="text-start text-truncate">Dụng cụ trong phòng</span>
+                                            <i class="bi bi-chevron-down ms-2"></i>
+                                        </button>
+                                        <div class="dropdown-menu p-2 w-100" aria-labelledby="equipmentDropdown"
+                                            id="booking-equipment-group">
+                                            <label class="form-check mb-1">
+                                                <input class="form-check-input me-1" type="checkbox" value="screen">
+                                                <span class="small">Màn hình / TV</span>
+                                            </label>
+                                            <label class="form-check mb-1">
+                                                <input class="form-check-input me-1" type="checkbox" value="projector">
+                                                <span class="small">Máy chiếu / bảng</span>
+                                            </label>
+                                            <label class="form-check mb-1">
+                                                <input class="form-check-input me-1" type="checkbox" value="sound">
+                                                <span class="small">Âm thanh & micro</span>
+                                            </label>
+                                            <label class="form-check mb-1">
+                                                <input class="form-check-input me-1" type="checkbox" value="online">
+                                                <span class="small">Thiết bị họp online</span>
+                                            </label>
+                                            <label class="form-check mb-1">
+                                                <input class="form-check-input me-1" type="checkbox" value="wifi">
+                                                <span class="small">Wifi</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-primary w-100" id="booking-search-btn">Tìm phòng họp</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Booking End -->
+
+        <div class="main-content-wrapper" style="padding-top: 0; position: relative; z-index: 1;">
+            {{{body}}}
+        </div>
+
+
+        <!-- Footer Start -->
+        <div class="container-fluid bg-dark text-light wow fadeIn" data-wow-delay="0.1s" style="padding: 60px 0;">
+            <div class="container">
+                <div class="row g-5">
+
+                    <!-- Logo + mô tả -->
+                    <div class="col-md-6 col-lg-3">
+                        <div class="bg-primary rounded p-4">
+                            <a href="/">
+                                <h1 class="text-white text-uppercase mb-3">MEETING ROOM</h1>
+                            </a>
+                            <p class="text-white mb-0">
+                                Hệ thống hỗ trợ quản lý và đặt phòng họp chuyên nghiệp cho doanh nghiệp, trường học và
+                                tổ chức.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Về chúng tôi -->
+                    <div class="col-md-6 col-lg-3">
+                        <h6 class="text-white text-uppercase mb-4">Về chúng tôi</h6>
+                        <p class="text-light">
+                            Cung cấp giải pháp đặt phòng họp thông minh, tiết kiệm thời gian và tối ưu hóa không gian
+                            làm việc.
+                        </p>
+                        <div class="d-flex pt-2">
+                            <a class="btn btn-outline-light btn-social" href=""><i class="fab fa-twitter"></i></a>
+                            <a class="btn btn-outline-light btn-social" href=""><i class="fab fa-facebook-f"></i></a>
+                            <a class="btn btn-outline-light btn-social" href=""><i class="fab fa-youtube"></i></a>
+                            <a class="btn btn-outline-light btn-social" href=""><i class="fab fa-linkedin-in"></i></a>
+                        </div>
+                    </div>
+
+                    <!-- Liên kết nhanh -->
+                    <div class="col-md-6 col-lg-3">
+                        <h6 class="text-white text-uppercase mb-4">Liên kết nhanh</h6>
+                        <a class="btn btn-link text-light" href="/about">Về hệ thống</a>
+                        <a class="btn btn-link text-light" href="/service">Tiện ích</a>
+                        <a class="btn btn-link text-light" href="/room">Phòng họp</a>
+                        <a class="btn btn-link text-light" href="/booking">Đặt phòng</a>
+                        <a class="btn btn-link text-light" href="/contact">Liên hệ</a>
+                    </div>
+
+                    <!-- Hỗ trợ -->
+                    <div class="col-md-6 col-lg-3">
+                        <h6 class="text-white text-uppercase mb-4">Hỗ trợ</h6>
+                        <p class="mb-2 text-light"><i class="fa fa-phone-alt me-3"></i>+012 345 67890</p>
+                        <p class="mb-2 text-light"><i class="fa fa-envelope me-3"></i>support@example.com</p>
+                        <p class="mb-2 text-light"><i class="fa fa-clock me-3"></i>24/7 Hỗ trợ</p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Bottom -->
+        <div class="container-fluid bg-black text-light py-3">
+            <div class="container">
+                <div class="row">
+                    <!-- Bản quyền -->
+                    <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                        &copy; <a class="text-light border-bottom" href="#">Hệ thống đặt phòng họp</a>, Tất cả các quyền
+                        được bảo lưu.
+                        <br>Thiết kế bởi <a class="text-light border-bottom" href="https://htmlcodex.com"
+                            target="_blank">HTML Codex</a>
+                        – Phân phối bởi <a class="text-light border-bottom" href="https://themewagon.com"
+                            target="_blank">ThemeWagon</a>
+                    </div>
+
+                    <!-- Menu phụ -->
+                    <div class="col-md-6 text-center text-md-end">
+                        <div class="footer-menu">
+                            <a class="text-light mx-2" href="/">Trang chủ</a>
+                            <a class="text-light mx-2" href="/booking">Đặt phòng</a>
+                            <a class="text-light mx-2" href="/contact">Hỗ trợ</a>
+                            <a class="text-light mx-2" href="#">Câu hỏi thường gặp</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Footer End -->
+
+
+
+        <!-- Back to Top -->
+        <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="bi bi-arrow-up"></i></a>
+    </div>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="lib/wow/wow.min.js"></script>
+    <script src="lib/easing/easing.min.js"></script>
+    <script src="lib/waypoints/waypoints.min.js"></script>
+    <script src="lib/counterup/counterup.min.js"></script>
+    <script src="lib/owlcarousel/owl.carousel.min.js"></script>
+    <script src="lib/tempusdominus/js/moment.min.js"></script>
+    <script src="lib/tempusdominus/js/moment-timezone.min.js"></script>
+    <script src="lib/tempusdominus/js/tempusdominus-bootstrap-4.min.js"></script>
+
+    <!-- Template Javascript -->
+    <script src="js/main.js"></script>
+
+    <!-- Chatbot Config (rendered from server) -->
+    {{#if chatbotConfig}}
+    <script>
+        // Chatbot config được render từ server (không dùng API)
+        window.chatbotConfig = {{{json chatbotConfig}}};
+    </script>
+    {{/if}}
+    <!-- Chatbot Javascript -->
+    <script src="js/chatbot.js"></script>
+
+    <script>
+        // Ẩn carousel và booking form trên trang login/register
+        if (window.location.pathname === '/login' || window.location.pathname === '/register') {
+            document.getElementById('carousel-section').style.display = 'none';
+            document.getElementById('booking-section').style.display = 'none';
+        } else {
+            document.getElementById('carousel-section').style.display = 'block';
+            document.getElementById('booking-section').style.display = 'block';
+        }
+    </script>
+</body>
+
+</html>

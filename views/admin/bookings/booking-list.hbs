@@ -1,0 +1,165 @@
+<!-- Breadcrumbs-->
+<ol class="breadcrumb">
+    <li class="breadcrumb-item">
+        <a href="/admin">Bảng điều khiển</a>
+    </li>
+    <li class="breadcrumb-item active">Quản lý Đặt phòng</li>
+</ol>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Quản lý Đặt phòng</h1>
+</div>
+
+{{#if error}}
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="fas fa-exclamation-circle"></i> {{error}}
+    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+{{/if}}
+{{#if success}}
+<div class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="fas fa-check-circle"></i> {{success}}
+    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+{{/if}}
+
+<!-- DataTables Example -->
+<div class="card mb-3">
+    <div class="card-header">
+        <i class="fas fa-calendar-check"></i> Danh sách Đặt phòng
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Người đặt</th>
+                        <th>Email</th>
+                        <th>Tên phòng</th>
+                        <th>Thời gian bắt đầu</th>
+                        <th>Thời gian kết thúc</th>
+                        <th>Số người</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày đặt</th>
+                        <th style="min-width: 180px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#if bookings}}
+                        {{#each bookings}}
+                        <tr>
+                            <td>{{add @index 1}}</td>
+                            <td>{{this.userName}}</td>
+                            <td>{{this.userEmail}}</td>
+                            <td>{{this.roomName}}</td>
+                            <td>{{#if this.startTime}}{{formatDate this.startTime}}{{else}}N/A{{/if}}</td>
+                            <td>{{#if this.endTime}}{{formatDate this.endTime}}{{else}}N/A{{/if}}</td>
+                            <td>{{this.numberOfPeople}}</td>
+                            <td>
+                                {{#if (isEqual this.status 'confirmed')}}
+                                    <span class="badge badge-success">Đã xác nhận</span>
+                                {{else if (isEqual this.status 'pending')}}
+                                    <span class="badge badge-warning">Chờ xác nhận</span>
+                                {{else if (isEqual this.status 'completed')}}
+                                    <span class="badge badge-info">Đã hoàn thành</span>
+                                {{else if (isEqual this.status 'cancelled')}}
+                                    <span class="badge badge-danger">Đã hủy</span>
+                                {{else}}
+                                    <span class="badge badge-secondary">{{this.status}}</span>
+                                {{/if}}
+                            </td>
+                            <td>{{#if this.createdAt}}{{formatDate this.createdAt}}{{else}}N/A{{/if}}</td>
+                            <td>
+                                <a href="/admin/bookings/{{this._id}}" class="btn btn-sm btn-info" title="Xem chi tiết">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                {{#if (isEqual this.status 'pending')}}
+                                    <form action="/admin/bookings/{{this._id}}/confirm" method="POST" style="display: inline;">
+                                        <button type="submit" class="btn btn-sm btn-success" title="Xác nhận">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                    </form>
+                                    <button type="button" class="btn btn-sm btn-warning" title="Từ chối" 
+                                            data-toggle="modal" data-target="#rejectModal{{this._id}}">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                {{/if}}
+                                <button type="button" class="btn btn-sm btn-danger" title="Xóa" 
+                                        data-toggle="modal" data-target="#deleteModal{{this._id}}">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        
+                        <!-- Reject Modal -->
+                        <div class="modal fade" id="rejectModal{{this._id}}" tabindex="-1" role="dialog">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Xác nhận từ chối</h5>
+                                        <button type="button" class="close" data-dismiss="modal">
+                                            <span>&times;</span>
+                                        </button>
+                                    </div>
+                                    <div class="modal-body">
+                                        Bạn có chắc chắn muốn từ chối đặt phòng của <strong>{{this.userName}}</strong> 
+                                        cho phòng <strong>{{this.roomName}}</strong>?
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                                        <form action="/admin/bookings/{{this._id}}/reject" method="POST" style="display: inline;">
+                                            <button type="submit" class="btn btn-warning">Từ chối</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Delete Modal -->
+                        <div class="modal fade" id="deleteModal{{this._id}}" tabindex="-1" role="dialog">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Xác nhận xóa</h5>
+                                        <button type="button" class="close" data-dismiss="modal">
+                                            <span>&times;</span>
+                                        </button>
+                                    </div>
+                                    <div class="modal-body">
+                                        Bạn có chắc chắn muốn xóa đặt phòng của <strong>{{this.userName}}</strong> 
+                                        cho phòng <strong>{{this.roomName}}</strong>? 
+                                        <br><strong>Hành động này không thể hoàn tác!</strong>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                                        <form action="/admin/bookings/{{this._id}}/delete" method="POST" style="display: inline;">
+                                            <button type="submit" class="btn btn-danger">Xóa</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {{/each}}
+                    {{else}}
+                        <tr>
+                            <td colspan="10" class="text-center">Chưa có đặt phòng nào trong hệ thống</td>
+                        </tr>
+                    {{/if}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer small text-muted">Tổng số: {{bookings.length}} đặt phòng</div>
+</div>
+
+
+
+
+
+
+

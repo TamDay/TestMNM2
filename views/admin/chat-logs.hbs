@@ -1,0 +1,180 @@
+{{!-- Admin Chat Logs Page --}}
+<div class="container-fluid pt-4 px-4">
+    <div class="row g-4">
+
+        {{!-- Page Header --}}
+        <div class="col-12">
+            <div class="bg-light rounded h-100 p-4">
+                <h4 class="mb-4">
+                    <i class="fa fa-comments me-2"></i>Chat Logs - Lịch sử trò chuyện
+                </h4>
+
+                {{#if error}}
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fa fa-exclamation-circle me-2"></i>{{error}}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {{/if}}
+
+                {{!-- Statistics Cards --}}
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <i class="fa fa-users me-2"></i>Tổng phiên chat
+                                </h5>
+                                <h2 class="mb-0">{{stats.totalSessions}}</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-success text-white">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <i class="fa fa-comment me-2"></i>Tổng tin nhắn
+                                </h5>
+                                <h2 class="mb-0">{{stats.totalMessages}}</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-info text-white">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <i class="fa fa-chart-bar me-2"></i>Intent phổ biến
+                                </h5>
+                                <h2 class="mb-0">
+                                    {{#if stats.intentStats.[0]}}
+                                    {{stats.intentStats.[0]._id}}
+                                    {{else}}
+                                    N/A
+                                    {{/if}}
+                                </h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{!-- Filters --}}
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <form method="GET" action="/admin/chat-logs" class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Ngày</label>
+                                <input type="date" class="form-control" name="date" value="{{filters.date}}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Intent</label>
+                                <select class="form-select" name="intent">
+                                    <option value="all" {{#if (eq filters.intent 'all' )}}selected{{/if}}>Tất cả
+                                    </option>
+                                    <option value="greeting" {{#if (eq filters.intent 'greeting' )}}selected{{/if}}>
+                                        Greeting</option>
+                                    <option value="faq" {{#if (eq filters.intent 'faq' )}}selected{{/if}}>FAQ</option>
+                                    <option value="room_search" {{#if (eq filters.intent 'room_search'
+                                        )}}selected{{/if}}>Room Search</option>
+                                    <option value="booking_help" {{#if (eq filters.intent 'booking_help'
+                                        )}}selected{{/if}}>Booking Help</option>
+                                    <option value="pricing" {{#if (eq filters.intent 'pricing' )}}selected{{/if}}>
+                                        Pricing</option>
+                                    <option value="other" {{#if (eq filters.intent 'other' )}}selected{{/if}}>Other
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary me-2">
+                                    <i class="fa fa-filter me-2"></i>Lọc
+                                </button>
+                                <a href="/admin/chat-logs" class="btn btn-secondary">
+                                    <i class="fa fa-redo me-2"></i>Reset
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                {{!-- Chat Sessions List --}}
+                <div class="table-responsive">
+                    {{#if sessions.length}}
+                    <table class="table table-bordered table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Session ID</th>
+                                <th>Người dùng</th>
+                                <th>Số tin nhắn</th>
+                                <th>Thời gian bắt đầu</th>
+                                <th>Thời gian kết thúc</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#each sessions}}
+                            <tr>
+                                <td><code>{{this.sessionId}}</code></td>
+                                <td>{{this.userName}}</td>
+                                <td><span class="badge bg-primary">{{this.messageCount}}</span></td>
+                                <td>{{formatDate this.startTime}}</td>
+                                <td>{{formatDate this.endTime}}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-info" data-bs-toggle="collapse"
+                                        data-bs-target="#session-{{@index}}">
+                                        <i class="fa fa-eye me-1"></i>Xem
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr class="collapse" id="session-{{@index}}">
+                                <td colspan="6">
+                                    <div class="p-3 bg-light">
+                                        <h6 class="mb-3">Chi tiết cuộc trò chuyện:</h6>
+                                        <div class="chat-messages" style="max-height: 400px; overflow-y: auto;">
+                                            {{#each this.messages}}
+                                            <div
+                                                class="mb-2 p-2 rounded {{#if (eq this.sender 'user')}}bg-primary text-white{{else}}bg-white border{{/if}}">
+                                                <div class="d-flex justify-content-between align-items-start">
+                                                    <strong>
+                                                        {{#if (eq this.sender 'user')}}
+                                                        <i class="fa fa-user me-1"></i>{{this.userName}}
+                                                        {{else}}
+                                                        <i class="fa fa-robot me-1"></i>Bot
+                                                        {{/if}}
+                                                    </strong>
+                                                    <small
+                                                        class="{{#if (eq this.sender 'user')}}text-white-50{{else}}text-muted{{/if}}">
+                                                        {{formatDate this.timestamp}}
+                                                    </small>
+                                                </div>
+                                                <div class="mt-1">{{this.message}}</div>
+                                                {{#if this.intent}}
+                                                <div class="mt-1">
+                                                    <span class="badge bg-secondary">{{this.intent}}</span>
+                                                </div>
+                                                {{/if}}
+                                            </div>
+                                            {{/each}}
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {{/each}}
+                        </tbody>
+                    </table>
+                    {{else}}
+                    <div class="alert alert-info text-center">
+                        <i class="fa fa-info-circle me-2"></i>
+                        Không có chat logs nào. Chatbot chưa có cuộc trò chuyện nào.
+                    </div>
+                    {{/if}}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    .chat-messages {
+        display: flex;
+        flex-direction: column-reverse;
+    }
+</style>

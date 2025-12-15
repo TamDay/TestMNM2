@@ -1,0 +1,58 @@
+<div class="container">
+    <div class="card mx-auto mt-5" style="max-width: 500px;">
+        <div class="card-header bg-warning text-dark text-center">
+            <h4><i class="fas fa-user-plus"></i> Tạo tài khoản Admin đầu tiên</h4>
+        </div>
+        <div class="card-body">
+            {{#if error}}
+            <div class="alert alert-danger" role="alert">
+                <i class="fas fa-exclamation-circle"></i> {{error}}
+            </div>
+            {{/if}}
+            {{#if success}}
+            <div class="alert alert-success" role="alert">
+                <i class="fas fa-check-circle"></i> {{success}}
+            </div>
+            {{/if}}
+            <form method="POST" action="/admin/create-first-admin">
+                <div class="form-group">
+                    <label for="name">Họ và tên</label>
+                    <input type="text" name="name" class="form-control" id="name" placeholder="Nhập họ và tên" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" name="email" class="form-control" id="email" placeholder="Nhập email" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Mật khẩu</label>
+                    <input type="password" name="password" class="form-control" id="password" placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Xác nhận mật khẩu</label>
+                    <input type="password" name="confirmPassword" class="form-control" id="confirmPassword" placeholder="Nhập lại mật khẩu" required>
+                </div>
+                <div class="form-group">
+                    <label for="adminSecret">Mật khẩu Admin (bắt buộc)</label>
+                    <input type="password" name="adminSecret" class="form-control" id="adminSecret" placeholder="Nhập mật khẩu admin để xác thực" required>
+                    <small class="form-text text-muted">Mật khẩu này được cấu hình trong hệ thống để tạo tài khoản admin đầu tiên.</small>
+                </div>
+                <button type="submit" class="btn btn-warning btn-block">
+                    <i class="fas fa-user-plus"></i> Tạo tài khoản Admin
+                </button>
+            </form>
+            <div class="text-center mt-3">
+                <a href="/admin/login">Đã có tài khoản? Đăng nhập</a>
+            </div>
+            <div class="text-center mt-2">
+                <a href="/">Về trang chủ</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+

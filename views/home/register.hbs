@@ -1,0 +1,46 @@
+<div class="container-xxl py-5" style="padding-top: 100px !important;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-5">
+                <div class="bg-white shadow rounded p-4">
+                    <h3 class="mb-4 text-center">Đăng ký</h3>
+                    {{#if error}}
+                    <div class="alert alert-danger" role="alert">
+                        {{error}}
+                    </div>
+                    {{/if}}
+                    {{#if success}}
+                    <div class="alert alert-success" role="alert">
+                        {{success}}
+                    </div>
+                    {{/if}}
+                    <form method="POST" action="/register">
+                        <div class="mb-3">
+                            <label class="form-label">Họ và tên</label>
+                            <input type="text" name="name" class="form-control" placeholder="Nhập họ và tên" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control" placeholder="Nhập email của bạn" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Mật khẩu</label>
+                            <input type="password" name="password" class="form-control" placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)" required minlength="6">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nhập lại mật khẩu</label>
+                            <input type="password" name="confirmPassword" class="form-control" placeholder="Nhập lại mật khẩu" required minlength="6">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2 mb-3">Đăng ký</button>
+                        <div class="text-center">
+                            <span>Đã có tài khoản?</span>
+                            <a href="/login">Đăng nhập</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+

@@ -1,0 +1,90 @@
+<!-- Breadcrumbs-->
+<ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/admin">Bảng điều khiển</a></li>
+    <li class="breadcrumb-item"><a href="/admin/services">Quản lý Dịch vụ</a></li>
+    <li class="breadcrumb-item active">Thêm Dịch vụ</li>
+</ol>
+
+<h1 class="h3 mb-4">Thêm Dịch vụ Mới</h1>
+
+{{#if error}}
+<div class="alert alert-danger alert-dismissible fade show">
+    <i class="fas fa-exclamation-circle"></i> {{error}}
+    <button type="button" class="close" data-dismiss="alert">&times;</button>
+</div>
+{{/if}}
+
+<div class="card shadow">
+    <div class="card-body">
+        <form method="POST" action="/admin/services/add">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Tên dịch vụ <span class="text-danger">*</span></label>
+                        <input type="text" name="name" class="form-control" required placeholder="VD: Catering trưa"
+                            value="{{formData.name}}">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Danh mục <span class="text-danger">*</span></label>
+                        <select name="category" class="form-control" required>
+                            <option value="">-- Chọn danh mục --</option>
+                            <option value="Catering" {{#if (eq formData.category 'Catering' )}}selected{{/if}}>Catering
+                            </option>
+                            <option value="Beverage" {{#if (eq formData.category 'Beverage' )}}selected{{/if}}>Beverage
+                            </option>
+                            <option value="Technical" {{#if (eq formData.category 'Technical' )}}selected{{/if}}>
+                                Technical</option>
+                            <option value="Cleaning" {{#if (eq formData.category 'Cleaning' )}}selected{{/if}}>Cleaning
+                            </option>
+                            <option value="Decoration" {{#if (eq formData.category 'Decoration' )}}selected{{/if}}>
+                                Decoration</option>
+                            <option value="Other" {{#if (eq formData.category 'Other' )}}selected{{/if}}>Other</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Mô tả</label>
+                <textarea name="description" class="form-control" rows="3"
+                    placeholder="Mô tả chi tiết về dịch vụ">{{formData.description}}</textarea>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Giá (VNĐ) <span class="text-danger">*</span></label>
+                        <input type="number" name="price" class="form-control" required min="0"
+                            value="{{formData.price}}" placeholder="0">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Đơn vị</label>
+                        <input type="text" name="unit" class="form-control" value="{{formData.unit}}" placeholder="lần">
+                        <small class="form-text text-muted">VD: lần, người, suất, giờ</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="custom-control custom-checkbox">
+                    <input type="checkbox" class="custom-control-input" id="isActive" name="isActive" checked>
+                    <label class="custom-control-label" for="isActive">Kích hoạt ngay</label>
+                </div>
+            </div>
+
+            <hr>
+            <div class="form-group mb-0">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Tạo Dịch vụ
+                </button>
+                <a href="/admin/services" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Hủy
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
